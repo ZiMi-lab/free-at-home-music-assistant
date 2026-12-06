@@ -1,0 +1,65 @@
+{
+  "name": {
+    "en": "Music Assistant",
+    "de": "Music Assistant",
+    "cs": "Music Assistant"
+  },
+  "description": {
+    "en": "Adds the players of a Music Assistant server as media players: play, pause, skip, volume, mute, shuffle, repeat and playlist selection. Unofficial community add-on.",
+    "de": "Fügt die Player eines Music-Assistant-Servers als Mediaplayer hinzu: Wiedergabe, Pause, Titelsprung, Lautstärke, Stummschaltung, Zufallswiedergabe, Wiederholung und Playlist-Auswahl. Inoffizielles Community-Add-on.",
+    "cs": "Přidá přehrávače ze serveru Music Assistant jako přehrávače médií: přehrávání, pauza, další a předchozí skladba, hlasitost, ztlumení, náhodné přehrávání, opakování a výběr playlistu. Neoficiální komunitní doplněk."
+  },
+  "version": "0.1.0",
+  "id": "cz.zimacek.freeathome.musicassistant",
+  "license": "MIT",
+  "author": "Tomas Zimacek",
+  "url": "https://github.com/Busch-Jaeger/node-free-at-home",
+  "type": "app",
+  "entryPoint": "build/main.js",
+  "parameters": {
+    "default": {
+      "name": "Settings",
+      "name@de": "Einstellungen",
+      "name@cs": "Nastavení",
+      "items": {
+        "url": {
+          "name": "Music Assistant address",
+          "name@de": "Adresse von Music Assistant",
+          "name@cs": "Adresse Music Assistantu",
+          "description": "Host name or IP address of the Music Assistant server, optionally with port (default 8095) or as a full URL, e.g. 192.168.1.10 or http://192.168.1.10:8095",
+          "description@de": "Hostname oder IP-Adresse des Music-Assistant-Servers, optional mit Port (Standard 8095) oder als vollständige URL, z. B. 192.168.1.10 oder http://192.168.1.10:8095",
+          "description@cs": "Název nebo IP adresa serveru Music Assistant, volitelně s portem (výchozí 8095) nebo jako celá URL, např. 192.168.1.10 nebo http://192.168.1.10:8095",
+          "type": "string"
+        },
+        "token": {
+          "name": "Access token",
+          "name@de": "Zugriffstoken",
+          "name@cs": "Přístupový token",
+          "description": "Long-lived access token created in Music Assistant (user profile). It is valid for one year and has to be replaced afterwards.",
+          "description@de": "Langlebiges Zugriffstoken, erstellt in Music Assistant (Benutzerprofil). Es ist ein Jahr gültig und muss danach ersetzt werden.",
+          "description@cs": "Dlouhodobý přístupový token vytvořený v Music Assistantu (profil uživatele). Platí jeden rok, potom je nutné zadat nový.",
+          "type": "password"
+        },
+        "favoritesOnly": {
+          "name": "Only favourite playlists",
+          "name@de": "Nur favorisierte Playlists",
+          "name@cs": "Jen oblíbené playlisty",
+          "description": "Offer only playlists marked as favourite in Music Assistant. Switch off to offer all library playlists.",
+          "description@de": "Nur Playlists anbieten, die in Music Assistant als Favorit markiert sind. Ausschalten, um alle Playlists der Bibliothek anzubieten.",
+          "description@cs": "Nabízet jen playlisty označené v Music Assistantu jako oblíbené. Po vypnutí se nabízejí všechny playlisty z knihovny.",
+          "type": "boolean",
+          "value": true
+        },
+        "excludedPlayers": {
+          "name": "Excluded players",
+          "name@de": "Ausgeschlossene Player",
+          "name@cs": "Vynechané přehrávače",
+          "description": "Optional. Names or ids of Music Assistant players that should not be added, separated by commas.",
+          "description@de": "Optional. Namen oder IDs von Music-Assistant-Playern, die nicht hinzugefügt werden sollen, durch Kommas getrennt.",
+          "description@cs": "Nepovinné. Názvy nebo ID přehrávačů Music Assistantu, které se nemají přidat, oddělené čárkami.",
+          "type": "string"
+        }
+      }
+    }
+  }
+}

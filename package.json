@@ -1,0 +1,32 @@
+{
+  "name": "freeathome-musicassistant",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ABB free@home add-on: Music Assistant players as free@home media players",
+  "main": "build/main.js",
+  "scripts": {
+    "build": "tsc -p .",
+    "start": "node --env-file-if-exists=.env build/main.js",
+    "dev": "npm run build && npm start",
+    "test": "node --import tsx --test \"src/**/*.test.ts\"",
+    "validate": "free-at-home-cli validate",
+    "buildProd": "rm -rf build && tsc -p . --sourceMap false --declarationMap false",
+    "pack": "npm run buildProd && free-at-home-cli buildscriptarchive build",
+    "journal": "node --env-file-if-exists=.env node_modules/.bin/free-at-home-cli journal --filterAddon",
+    "monitorconfig": "node --env-file-if-exists=.env node_modules/.bin/free-at-home-cli addonconfiguration --clear",
+    "monitorstate": "node --env-file-if-exists=.env node_modules/.bin/free-at-home-cli addonapplicationstate --clear"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@busch-jaeger/free-at-home": "0.37.0",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@busch-jaeger/free-at-home-cli": "^0.13.1",
+    "@tsconfig/node18": "^18.2.8",
+    "@types/node": "^18.19.130",
+    "@types/ws": "^8.18.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

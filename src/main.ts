@@ -1,23 +1,40 @@
+import { Bridge, PlayerChannel } from './bridge';
 import { configFromEnv, parseConfig } from './config';
 import { runAddon } from './lifecycle';
-import { startPolling } from './poller';
+import { MaClient } from './maClient';
 
 runAddon({
     parseConfig,
     envConfig: configFromEnv,
     async start(config, freeAtHome) {
-        // TODO 1: create the virtual devices. Native ids must be stable and [a-zA-Z0-9] only.
-        const temperature = await freeAtHome.createWeatherTemperatureSensorDevice('musicassistantTemperature', 'musicassistant temperature');
-        temperature.setAutoKeepAlive(true);
-
-        // TODO 2: read the external device and push values into the channels.
-        return startPolling('musicassistant', config.pollIntervalSeconds, async () => {
-            const response = await fetch(config.url, { signal: AbortSignal.timeout(10_000) });
-            if (!response.ok)
-                throw new Error(`HTTP ${response.status}`);
-            const data = await response.json() as { temperature?: number };
-            if (typeof data.temperature === 'number')
-                temperature.setTemperature(data.temperature);
+        let bridge: Bridge;
+        const client = new MaClient({
+            url: config.url,
+            token: config.token,
+            onConnected: () => {
+                bridge.sync().catch((error) => {
+                    console.error('Loading the state from Music Assistant failed:', error);
+                    client.reconnect();
+                });
+            },
+            onDisconnected: () => bridge.setDisconnected(),
+            onEvent: (event) => bridge.handleEvent(event),
         });
+        bridge = new Bridge({
+            api: client,
+            // the library's mixin event typings do not match plain interfaces structurally
+            createChannel: async (nativeId, name) =>
+                await freeAtHome.createMediaPlayerDevice(nativeId, name) as unknown as PlayerChannel,
+            favoritesOnly: config.favoritesOnly,
+            excludedPlayers: config.excludedPlayers,
+        });
+        client.start();
+
+        return {
+            stop() {
+                client.stop();
+                bridge.stop();
+            },
+        };
     },
 });

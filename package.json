@@ -1,6 +1,6 @@
 {
   "name": "freeathome-musicassistant",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "ABB free@home add-on: Music Assistant players as free@home media players",
   "main": "build/main.js",

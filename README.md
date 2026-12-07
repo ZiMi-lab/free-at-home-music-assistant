@@ -38,15 +38,20 @@ placed in a room, shown on panels and in the app, linked to rockers and used in 
 - free@home System Access Point with firmware 3.0 or newer (add-on support).
 - Music Assistant 2.7 or newer (API schema 28+); developed against 2.10.
 - The SysAP must reach the Music Assistant server over the network (default port 8095).
+- The local API of the SysAP must be activated (needed to install add-ons).
 
 ## Installation
 
-1. Download `cz.zimacek.freeathome.musicassistant-<version>.tar` from the releases page
-   (or build it, see [Development](#development)).
-2. In the free@home app or the SysAP web interface open
-   *More → Installation settings → Add-ons* and upload the file.
-3. Open the add-on settings, fill in the parameters below and make sure the add-on is active.
-4. The players appear as new devices; place them in rooms as usual.
+1. Download `cz.zimacek.freeathome.musicassistant-<version>.tar` from the
+   [latest release](https://github.com/ZiMi-lab/free-at-home-music-assistant/releases/latest)
+   (under *Assets*), or build it yourself, see [Development](#development).
+2. In the free@home app (mobile app or the web interface of the SysAP) activate the local
+   API once: *Settings → free@home settings → Local API → Activate local API*.
+3. Upload the file: *Configuration → Settings → Upload*.
+4. Open the add-on settings, fill in the parameters below and make sure the add-on is active.
+5. The players appear as new devices; place them in rooms as usual.
+
+To update, upload the `.tar` of the newer version the same way.
 
 ### Access token
 
@@ -80,7 +85,10 @@ If the user is restricted to certain players in Music Assistant, only those are 
 - **Playlist order is not stable for scenes.** A free@home scene stores the *position* of
   a playlist in the list. Adding, removing or renaming playlists shifts the positions, so
   such scenes must be saved again.
-- No radio stations, no selection of inputs/sources.
+- Radio stations cannot be chosen from free@home: the list contains playlists only. A radio
+  station started elsewhere (e.g. in the Music Assistant app) is shown with its title and can
+  be paused, resumed and its volume changed.
+- No selection of inputs/sources.
 - No grouping of players from free@home. Groups made in Music Assistant work: commands for
   a grouped player go to the group's queue.
 - Seeking is not supported.

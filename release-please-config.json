@@ -1,0 +1,19 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "bootstrap-sha": "b7e219ddf047e2dfec24dd064c50e3e650648e1f",
+  "packages": {
+    ".": {
+      "release-type": "node",
+      "package-name": "freeathome-musicassistant",
+      "include-component-in-tag": false,
+      "changelog-path": "CHANGELOG.md",
+      "extra-files": [
+        {
+          "type": "json",
+          "path": "free-at-home-metadata.json",
+          "jsonpath": "$.version"
+        }
+      ]
+    }
+  }
+}

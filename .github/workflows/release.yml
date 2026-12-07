@@ -1,19 +1,35 @@
 name: Release
 
-# Builds the add-on archive and attaches it to the GitHub release.
+# On every push to main release-please keeps a release pull request up to date (version in
+# package.json and free-at-home-metadata.json, CHANGELOG.md). Merging that pull request
+# creates the tag and the GitHub release; the build job then attaches the add-on archive.
 on:
-  release:
-    types: [published]
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: write
+  pull-requests: write
 
 jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+    steps:
+      - id: release
+        uses: googleapis/release-please-action@v4
+
   build:
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.release-please.outputs.tag_name }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -22,13 +38,7 @@ jobs:
       - run: npm run validate
       - run: npm test
       - run: npm run pack
-      - uses: actions/upload-artifact@v4
-        with:
-          name: addon-archive
-          path: "*.tar"
-          if-no-files-found: error
       - name: Attach archive to the release
-        if: github.event_name == 'release'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${{ github.event.release.tag_name }}" *.tar --clobber
+        run: gh release upload "${{ needs.release-please.outputs.tag_name }}" *.tar --clobber

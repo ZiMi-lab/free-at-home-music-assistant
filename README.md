@@ -131,8 +131,9 @@ Layout: `src/maClient.ts` (Music Assistant websocket client), `src/bridge.ts` (m
 between players and free@home channels, independent of the SysAP), `src/config.ts`
 (parameters), `src/lifecycle.ts` and `src/main.ts` (free@home glue).
 
-Publishing a GitHub release runs `.github/workflows/release.yml`, which tests, builds and
-attaches the `.tar` to the release.
+Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/)
+(`fix: …`, `feat: …`); releases are prepared automatically from them, see
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

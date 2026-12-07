@@ -19,7 +19,7 @@ test('parseConfig requires address and token and applies defaults', () => {
     assert.deepEqual(parseConfig({ url: 'ma.example', token: ' abc ' }), {
         url: 'ws://ma.example:8095/ws',
         token: 'abc',
-        favoritesOnly: true,
+        favoritesOnly: false,
         excludedPlayers: [],
     });
 });
@@ -28,17 +28,17 @@ test('parseConfig reads booleans delivered as strings and the exclusion list', (
     const config = parseConfig({
         url: 'ma.example',
         token: 'abc',
-        favoritesOnly: 'false',
+        favoritesOnly: 'true',
         excludedPlayers: ' Kitchen, ,OFFICE speaker ',
     });
-    assert.equal(config?.favoritesOnly, false);
+    assert.equal(config?.favoritesOnly, true);
     assert.deepEqual(config?.excludedPlayers, ['kitchen', 'office speaker']);
-    assert.equal(parseConfig({ url: 'ma.example', token: 'abc', favoritesOnly: false })?.favoritesOnly, false);
+    assert.equal(parseConfig({ url: 'ma.example', token: 'abc', favoritesOnly: true })?.favoritesOnly, true);
 });
 
 test('configFromEnv maps ADDON_* variables', () => {
     assert.equal(configFromEnv({}), undefined);
-    const config = configFromEnv({ ADDON_URL: 'ma.example', ADDON_TOKEN: 't', ADDON_FAVORITES_ONLY: '0' });
+    const config = configFromEnv({ ADDON_URL: 'ma.example', ADDON_TOKEN: 't', ADDON_FAVORITES_ONLY: '1' });
     assert.equal(config?.url, 'ws://ma.example:8095/ws');
-    assert.equal(config?.favoritesOnly, false);
+    assert.equal(config?.favoritesOnly, true);
 });

@@ -44,11 +44,11 @@
           "name": "Only favourite playlists",
           "name@de": "Nur favorisierte Playlists",
           "name@cs": "Jen oblíbené playlisty",
-          "description": "Offer only playlists marked as favourite in Music Assistant. Switch off to offer all library playlists.",
-          "description@de": "Nur Playlists anbieten, die in Music Assistant als Favorit markiert sind. Ausschalten, um alle Playlists der Bibliothek anzubieten.",
-          "description@cs": "Nabízet jen playlisty označené v Music Assistantu jako oblíbené. Po vypnutí se nabízejí všechny playlisty z knihovny.",
+          "description": "Off (default): offer all playlists of the Music Assistant library. On: offer only playlists marked as favourite.",
+          "description@de": "Aus (Standard): alle Playlists der Music-Assistant-Bibliothek anbieten. Ein: nur Playlists anbieten, die als Favorit markiert sind.",
+          "description@cs": "Vypnuto (výchozí): nabízejí se všechny playlisty z knihovny Music Assistantu. Zapnuto: jen playlisty označené jako oblíbené.",
           "type": "boolean",
-          "value": true
+          "default": false
         },
         "excludedPlayers": {
           "name": "Excluded players",

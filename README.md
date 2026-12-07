@@ -22,8 +22,9 @@ placed in a room, shown on panels and in the app, linked to rockers and used in 
 | playlist selection | replaces the queue with the playlist and plays it |
 | – | title shown as `Artist – Track`, album cover URL, play state |
 
-- Playlists come from the Music Assistant library, sorted by name, at most 50. By default
-  only playlists marked as **favourite** are offered.
+- Playlists come from the Music Assistant library, sorted by name, at most 50. All library
+  playlists are offered; the setting *Only favourite playlists* limits the list to playlists
+  marked as **favourite** in Music Assistant.
 - Pressing *play* with an empty queue starts the playlist selected last on that device,
   otherwise the first one in the list.
 - Players that are unavailable in Music Assistant, and all players while the server cannot
@@ -71,7 +72,7 @@ If the user is restricted to certain players in Music Assistant, only those are 
 | --- | --- |
 | Music Assistant address | Host name or IP address, optionally with port (`192.168.1.10`, `192.168.1.10:8095`) or a full URL (`http://…`, `https://…`). Without a scheme port 8095 is used. |
 | Access token | Long-lived token, see above. |
-| Only favourite playlists | On (default): offer only playlists marked as favourite. Off: all library playlists. |
+| Only favourite playlists | Off (default): offer all library playlists. On: only playlists marked as favourite. |
 | Excluded players | Optional comma separated list of player names or ids that should not be added. |
 
 ## Known limitations

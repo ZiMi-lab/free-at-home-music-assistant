@@ -68,7 +68,7 @@ export function parseConfig(items: Record<string, unknown>): Config | undefined 
     return {
         url,
         token,
-        favoritesOnly: toBoolean(items.favoritesOnly, true),
+        favoritesOnly: toBoolean(items.favoritesOnly, false),
         excludedPlayers: String(items.excludedPlayers ?? '')
             .split(',')
             .map((entry) => entry.trim().toLowerCase())

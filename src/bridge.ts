@@ -10,7 +10,10 @@ import { Logger, MaEvent } from './maClient';
  * not in and changes made elsewhere (Music Assistant UI, other apps) are mirrored too.
  */
 
-/** Most playlists offered to free@home (the playlist index is 8 bit; long lists are unusable on panels). */
+/**
+ * Most entries (playlists and radio stations together) offered to free@home: the playlist
+ * index is 8 bit and long lists are unusable in the app.
+ */
 export const MAX_PLAYLISTS = 50;
 
 /** Browser/web players come and go with a browser tab and are not worth a device. */
@@ -78,17 +81,21 @@ export interface MaQueue {
     repeat_mode?: string;
     current_item?: {
         name?: string;
-        media_item?: { name?: string; artists?: { name?: string }[] } | null;
+        media_item?: { name?: string; uri?: string; artists?: { name?: string }[] } | null;
     } | null;
     /** Containers (playlist, album...) the queue is playing from. */
     sources?: { uri?: string; media_type?: string }[];
 }
 
+/** A library item offered in the free@home list: a playlist or a radio station. */
 export interface MaPlaylist {
     name?: string;
     uri?: string;
     media_type?: string;
 }
+
+/** Media types offered in the free@home list, in list order. */
+const LIST_MEDIA_TYPES = ['playlist', 'radio'] as const;
 
 export interface BridgeOptions {
     api: MaApi;
@@ -104,7 +111,7 @@ export interface BridgeOptions {
      * that a volume ramp (held rocker) is not pulled back by late reports.
      */
     settleMs?: number;
-    /** Debounce for reloading the playlists after library changes. */
+    /** Debounce for reloading the list after library changes. */
     playlistRefreshMs?: number;
 }
 
@@ -148,6 +155,7 @@ export class Bridge {
     private readonly creating = new Set<string>();
     private readonly nativeIds = new Map<string, string>();
     private readonly skipped = new Set<string>();
+    /** The free@home "playlist" list: library playlists followed by radio stations. */
     private playlists: { name: string; uri: string }[] = [];
     private playlistsLoaded = false;
     private playlistTimer: NodeJS.Timeout | undefined;
@@ -226,7 +234,11 @@ export class Bridge {
             case 'media_item_deleted': {
                 // favourites have no event of their own: toggling one fires media_item_updated
                 const mediaType = (event.data as MaPlaylist | undefined)?.media_type;
-                if (mediaType === 'playlist' || (!mediaType && String(event.object_id ?? '').includes('://playlist/')))
+                const objectId = String(event.object_id ?? '');
+                const listed = mediaType
+                    ? (LIST_MEDIA_TYPES as readonly string[]).includes(mediaType)
+                    : LIST_MEDIA_TYPES.some((type) => objectId.includes(`://${type}/`));
+                if (listed)
                     this.schedulePlaylistRefresh();
                 break;
             }
@@ -383,10 +395,14 @@ export class Bridge {
         }
     }
 
+    /** Position of what the queue plays in the list: the source playlist, or the radio station itself. */
     private playlistIndex(queue: MaQueue | undefined): number {
         if (!queue || !queue.items)
             return -1;
         const uris = (queue.sources ?? []).map((source) => source.uri);
+        const current = queue.current_item?.media_item?.uri;
+        if (current)
+            uris.push(current);
         return this.playlists.findIndex((playlist) => uris.includes(playlist.uri));
     }
 
@@ -394,22 +410,32 @@ export class Bridge {
         result.catch((error) => this.logger.error(`${entry.nativeId}: writing ${what} to free@home failed: ${describe(error)}`));
     }
 
-    // ---------------------------------------------------------------- playlists
+    // ---------------------------------------------------------------- playlists and radio stations
 
+    /**
+     * Loads the list offered to free@home: playlists first, then radio stations, each sorted
+     * by name. Radios go last so that adding one does not move the playlists (scenes store
+     * the position). Failing to load radios leaves the playlists usable.
+     */
     private async loadPlaylists(): Promise<void> {
         const args: Record<string, unknown> = { limit: 500, order_by: 'sort_name' };
         if (this.options.favoritesOnly)
             args.favorite = true;
-        const items = await this.options.api.command<MaPlaylist[]>('music/playlists/library_items', args);
+        const [playlistItems, radioItems] = await Promise.all([
+            this.options.api.command<MaPlaylist[]>('music/playlists/library_items', args),
+            this.options.api.command<MaPlaylist[]>('music/radios/library_items', args).catch((error) => {
+                this.logger.error(`Loading radio stations failed: ${describe(error)}`);
+                return [] as MaPlaylist[];
+            }),
+        ]);
         if (this.stopped)
             return;
-        const playlists = (items ?? [])
-            .map((item) => ({ name: item.name?.trim() ?? '', uri: item.uri ?? '' }))
-            .filter((item) => item.name !== '' && item.uri !== '')
-            .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base', numeric: true }) || a.uri.localeCompare(b.uri));
-        if (playlists.length > MAX_PLAYLISTS)
-            this.logger.log(`Music Assistant has ${playlists.length} matching playlists, only the first ${MAX_PLAYLISTS} are offered`);
-        const next = playlists.slice(0, MAX_PLAYLISTS);
+        const playlists = toListItems(playlistItems);
+        const radios = toListItems(radioItems);
+        const total = playlists.length + radios.length;
+        if (total > MAX_PLAYLISTS)
+            this.logger.log(`Music Assistant has ${playlists.length} matching playlists and ${radios.length} radio stations, only the first ${MAX_PLAYLISTS} are offered`);
+        const next = [...playlists, ...radios].slice(0, MAX_PLAYLISTS);
         const changed = !this.playlistsLoaded || JSON.stringify(next) !== JSON.stringify(this.playlists);
         this.playlists = next;
         this.playlistsLoaded = true;
@@ -429,7 +455,7 @@ export class Bridge {
                 return;
             this.loadPlaylists()
                 .then(() => this.updateAll())
-                .catch((error) => this.logger.error(`Reloading playlists failed: ${describe(error)}`));
+                .catch((error) => this.logger.error(`Reloading the playlist list failed: ${describe(error)}`));
         }, this.playlistRefreshMs);
     }
 
@@ -485,7 +511,7 @@ export class Bridge {
     private async playPlaylist(entry: Entry, index: number): Promise<void> {
         const playlist = this.playlists[index];
         if (!playlist)
-            throw new Error(`there is no playlist number ${index + 1}`);
+            throw new Error(`there is no list entry number ${index + 1}`);
         await this.startPlaylist(entry, playlist);
     }
 
@@ -558,6 +584,13 @@ export class Bridge {
     private playerName(entry: Entry): string {
         return this.players.get(entry.playerId)?.name ?? entry.playerId;
     }
+}
+
+function toListItems(items: MaPlaylist[] | null | undefined): { name: string; uri: string }[] {
+    return (items ?? [])
+        .map((item) => ({ name: item.name?.trim() ?? '', uri: item.uri ?? '' }))
+        .filter((item) => item.name !== '' && item.uri !== '')
+        .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base', numeric: true }) || a.uri.localeCompare(b.uri));
 }
 
 function describe(error: unknown): string {

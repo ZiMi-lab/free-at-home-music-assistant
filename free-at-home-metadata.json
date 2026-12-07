@@ -5,9 +5,9 @@
     "cs": "Music Assistant"
   },
   "description": {
-    "en": "Adds the players of a Music Assistant server as media players: play, pause, skip, volume, mute, shuffle, repeat and playlist selection. Unofficial community add-on.",
-    "de": "Fügt die Player eines Music-Assistant-Servers als Mediaplayer hinzu: Wiedergabe, Pause, Titelsprung, Lautstärke, Stummschaltung, Zufallswiedergabe, Wiederholung und Playlist-Auswahl. Inoffizielles Community-Add-on.",
-    "cs": "Zpřístupní ve free@home přehrávače ze serveru Music Assistant: přehrát a pozastavit, další a předchozí skladba, hlasitost, ztlumení, náhodné pořadí, opakování a výběr playlistu. Neoficiální komunitní doplněk."
+    "en": "Adds the players of a Music Assistant server as media players: play, pause, skip, volume, mute, shuffle, repeat and selection of playlists and radio stations. Unofficial community add-on.",
+    "de": "Fügt die Player eines Music-Assistant-Servers als Mediaplayer hinzu: Wiedergabe, Pause, Titelsprung, Lautstärke, Stummschaltung, Zufallswiedergabe, Wiederholung und Auswahl von Playlists und Radiosendern. Inoffizielles Community-Add-on.",
+    "cs": "Zpřístupní ve free@home přehrávače ze serveru Music Assistant: přehrát a pozastavit, další a předchozí skladba, hlasitost, ztlumení, náhodné pořadí, opakování a výběr playlistu nebo rádia. Neoficiální komunitní doplněk."
   },
   "version": "0.1.0",
   "id": "cz.zimacek.freeathome.musicassistant",
@@ -41,12 +41,12 @@
           "type": "password"
         },
         "favoritesOnly": {
-          "name": "Only favourite playlists",
-          "name@de": "Nur favorisierte Playlists",
-          "name@cs": "Jen oblíbené playlisty",
-          "description": "Off (default): offer all playlists of the Music Assistant library. On: offer only playlists marked as favourite.",
-          "description@de": "Aus (Standard): alle Playlists der Music-Assistant-Bibliothek anbieten. Ein: nur Playlists anbieten, die als Favorit markiert sind.",
-          "description@cs": "Vypnuto (výchozí): nabízejí se všechny playlisty z knihovny Music Assistantu. Zapnuto: jen playlisty označené jako oblíbené.",
+          "name": "Only favourite playlists and radios",
+          "name@de": "Nur favorisierte Playlists und Radiosender",
+          "name@cs": "Jen oblíbené playlisty a rádia",
+          "description": "Off (default): offer all playlists and radio stations of the Music Assistant library. On: offer only those marked as favourite.",
+          "description@de": "Aus (Standard): alle Playlists und Radiosender der Music-Assistant-Bibliothek anbieten. Ein: nur die als Favorit markierten anbieten.",
+          "description@cs": "Vypnuto (výchozí): nabízejí se všechny playlisty a rádia z knihovny Music Assistantu. Zapnuto: jen ty označené jako oblíbené.",
           "type": "boolean",
           "default": false
         },

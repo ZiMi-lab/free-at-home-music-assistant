@@ -15,6 +15,7 @@ class FakeApi {
     players: MaPlayer[] = [];
     queues: MaQueue[] = [];
     playlists: { name: string; uri: string; media_type: string; favorite?: boolean }[] = [];
+    radios: { name: string; uri: string; media_type: string; favorite?: boolean }[] = [];
     failing = new Set<string>();
 
     async command<T>(command: string, args: Record<string, unknown> = {}): Promise<T> {
@@ -28,13 +29,16 @@ class FakeApi {
                 return this.queues as T;
             case 'music/playlists/library_items':
                 return this.playlists.filter((playlist) => args.favorite !== true || playlist.favorite) as T;
+            case 'music/radios/library_items':
+                return this.radios.filter((radio) => args.favorite !== true || radio.favorite) as T;
             default:
                 return null as T;
         }
     }
 
     take(): Call[] {
-        return this.calls.splice(0).filter((call) => !['players/all', 'player_queues/all', 'music/playlists/library_items'].includes(call.command));
+        return this.calls.splice(0).filter((call) => !['players/all', 'player_queues/all', 'music/playlists/library_items',
+            'music/radios/library_items'].includes(call.command));
     }
 }
 
@@ -84,6 +88,12 @@ const playlists = [
     { name: 'Morning', uri: 'library://playlist/2', media_type: 'playlist', favorite: true },
     { name: 'evening', uri: 'library://playlist/1', media_type: 'playlist', favorite: true },
     { name: 'Party', uri: 'library://playlist/3', media_type: 'playlist' },
+];
+
+const radios = [
+    { name: 'Radio Jazz', uri: 'library://radio/7', media_type: 'radio', favorite: true },
+    { name: 'Classic FM', uri: 'library://radio/5', media_type: 'radio', favorite: true },
+    { name: 'News', uri: 'library://radio/6', media_type: 'radio' },
 ];
 
 const tick = () => sleep(1);
@@ -178,6 +188,89 @@ test('limits the number of playlists', async () => {
     const names = channels.get('up1234')!.playlists;
     assert.equal(names.length, 50);
     assert.deepEqual(names.slice(0, 3), ['List 1', 'List 2', 'List 3']);
+});
+
+test('offers radio stations after the playlists, with the same favourite filter', async () => {
+    const favourites = setup();
+    favourites.api.playlists = playlists;
+    favourites.api.radios = radios;
+    favourites.api.players = [speaker()];
+    await favourites.bridge.sync();
+    assert.deepEqual(favourites.channels.get('up1234')!.playlists, ['evening', 'Morning', 'Classic FM', 'Radio Jazz']);
+    assert.equal(favourites.api.calls.find((call) => call.command === 'music/radios/library_items')!.args.favorite, true);
+
+    const all = setup({ favoritesOnly: false });
+    all.api.playlists = playlists;
+    all.api.radios = radios;
+    all.api.players = [speaker()];
+    await all.bridge.sync();
+    assert.deepEqual(all.channels.get('up1234')!.playlists, ['evening', 'Morning', 'Party', 'Classic FM', 'News', 'Radio Jazz']);
+});
+
+test('playlists take precedence over radio stations within the limit', async () => {
+    const { api, bridge, channels, logger } = setup({ favoritesOnly: false });
+    api.playlists = Array.from({ length: 48 }, (_, index) => ({ name: `List ${index + 1}`, uri: `library://playlist/${index}`, media_type: 'playlist' }));
+    api.radios = radios;
+    api.players = [speaker()];
+    await bridge.sync();
+    const names = channels.get('up1234')!.playlists;
+    assert.equal(names.length, 50);
+    assert.deepEqual(names.slice(47), ['List 48', 'Classic FM', 'News']);
+    assert.match(logger.logs.join('\n'), /48 matching playlists and 3 radio stations, only the first 50/);
+});
+
+test('selecting a radio station plays it and a playing station is shown as selected', async () => {
+    const { api, bridge, channels } = setup();
+    api.playlists = playlists;
+    api.radios = radios;
+    api.players = [speaker()];
+    api.queues = [{ queue_id: 'up_1234', items: 0 }];
+    await bridge.sync();
+    const channel = channels.get('up1234')!;
+    api.take();
+    channel.take();
+
+    channel.emit('playlist', 3);
+    await tick();
+    assert.deepEqual(api.take(), [{ command: 'player_queues/play_media', args: { queue_id: 'up_1234', media: 'library://radio/7', option: 'replace' } }]);
+
+    bridge.handleEvent({ event: 'queue_updated', object_id: 'up_1234', data: {
+        queue_id: 'up_1234', items: 1, current_item: { name: 'Radio Jazz', media_item: { name: 'Radio Jazz', uri: 'library://radio/7' } },
+    } });
+    assert.equal(channel.last('setPlaylistIndex'), '3');
+
+    // with nothing left in the queue, play resumes the station selected last
+    bridge.handleEvent({ event: 'queue_updated', object_id: 'up_1234', data: { queue_id: 'up_1234', items: 0 } });
+    channel.emit('play');
+    await tick();
+    assert.equal(api.take()[0].args.media, 'library://radio/7');
+});
+
+test('playlists stay usable when the radio stations cannot be loaded', async () => {
+    const { api, bridge, channels, logger } = setup();
+    api.playlists = playlists;
+    api.radios = radios;
+    api.failing.add('music/radios/library_items');
+    api.players = [speaker()];
+    await bridge.sync();
+    assert.deepEqual(channels.get('up1234')!.playlists, ['evening', 'Morning']);
+    assert.match(logger.errors[0], /Loading radio stations failed: music\/radios\/library_items refused/);
+});
+
+test('reloads the list when radio stations change', async () => {
+    const { api, bridge, channels } = setup();
+    api.playlists = playlists;
+    api.players = [speaker()];
+    await bridge.sync();
+    const channel = channels.get('up1234')!;
+
+    api.radios = radios;
+    bridge.handleEvent({ event: 'media_item_updated', object_id: 'library://radio/7', data: { media_type: 'radio' } });
+    await waitFor(() => channel.playlists.length === 4, 'radio reload');
+
+    api.radios = [];
+    bridge.handleEvent({ event: 'media_item_deleted', object_id: 'library://radio/7' });
+    await waitFor(() => channel.playlists.length === 2, 'radio reload after delete');
 });
 
 test('reloads the playlists when the library or the favourites change', async () => {
@@ -387,6 +480,7 @@ test('end to end: client and bridge against a fake Music Assistant server', asyn
     server.handle('players/all', [speaker()]);
     server.handle('player_queues/all', [{ queue_id: 'up_1234', items: 0 }]);
     server.handle('music/playlists/library_items', playlists.slice(0, 2));
+    server.handle('music/radios/library_items', radios.slice(0, 1));
 
     const channel = new FakeChannel();
     const logger = new MemoryLogger();
@@ -410,6 +504,12 @@ test('end to end: client and bridge against a fake Music Assistant server', asyn
     channel.emit('playlist', 0);
     await waitFor(() => server!.sent('player_queues/play_media').length === 1, 'play_media');
     assert.deepEqual(server.sent('player_queues/play_media')[0], { queue_id: 'up_1234', media: 'library://playlist/1', option: 'replace' });
+    assert.deepEqual(server.sent('music/radios/library_items')[0], { limit: 500, order_by: 'sort_name', favorite: true });
+    assert.deepEqual(channel.playlists, ['evening', 'Morning', 'Radio Jazz']);
+
+    channel.emit('playlist', 2);
+    await waitFor(() => server!.sent('player_queues/play_media').length === 2, 'play_media radio');
+    assert.deepEqual(server.sent('player_queues/play_media')[1], { queue_id: 'up_1234', media: 'library://radio/7', option: 'replace' });
 
     server.emit('player_updated', 'up_1234', speaker({ playback_state: 'playing', current_media: { artist: 'Artist', title: 'Song' } }));
     await waitFor(() => channel.last('setTitle') === 'Artist – Song', 'title');

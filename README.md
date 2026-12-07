@@ -19,14 +19,15 @@ placed in a room, shown on panels and in the app, linked to rockers and used in 
 | volume (absolute, rocker steps, held rocker) | player volume |
 | mute / unmute | player mute |
 | shuffle, repeat all / one / off | settings of the active queue |
-| playlist selection | replaces the queue with the playlist and plays it |
+| playlist selection (playlists and radio stations) | replaces the queue with the playlist or radio station and plays it |
 | – | title shown as `Artist – Track`, album cover URL, play state |
 
-- Playlists come from the Music Assistant library, sorted by name, at most 50. All library
-  playlists are offered; the setting *Only favourite playlists* limits the list to playlists
-  marked as **favourite** in Music Assistant.
-- Pressing *play* with an empty queue starts the playlist selected last on that device,
-  otherwise the first one in the list.
+- The free@home playlist list holds the Music Assistant library playlists, sorted by name,
+  followed by the library **radio stations**, sorted by name – at most 50 entries together,
+  playlists first. Everything in the library is offered; the setting *Only favourite playlists
+  and radios* limits the list to items marked as **favourite** in Music Assistant.
+- Pressing *play* with an empty queue starts the entry (playlist or radio station) selected
+  last on that device, otherwise the first one in the list.
 - Players that are unavailable in Music Assistant, and all players while the server cannot
   be reached, are shown as unavailable in free@home.
 - Players from web browsers, disabled players and players hidden in the Music Assistant UI
@@ -77,17 +78,17 @@ If the user is restricted to certain players in Music Assistant, only those are 
 | --- | --- |
 | Music Assistant address | Host name or IP address, optionally with port (`192.168.1.10`, `192.168.1.10:8095`) or a full URL (`http://…`, `https://…`). Without a scheme port 8095 is used. |
 | Access token | Long-lived token, see above. |
-| Only favourite playlists | Off (default): offer all library playlists. On: only playlists marked as favourite. |
+| Only favourite playlists and radios | Off (default): offer all library playlists and radio stations. On: only those marked as favourite. |
 | Excluded players | Optional comma separated list of player names or ids that should not be added. |
 
 ## Known limitations
 
 - **Playlist order is not stable for scenes.** A free@home scene stores the *position* of
-  a playlist in the list. Adding, removing or renaming playlists shifts the positions, so
-  such scenes must be saved again.
-- Radio stations cannot be chosen from free@home: the list contains playlists only. A radio
-  station started elsewhere (e.g. in the Music Assistant app) is shown with its title and can
-  be paused, resumed and its volume changed.
+  an entry in the list. Adding, removing or renaming playlists or radio stations shifts the
+  positions (a new playlist also moves every radio station, which come after the playlists),
+  so such scenes must be saved again.
+- Radio stations share the playlist list: free@home has no separate list for them. They
+  appear only if the 50 entries are not used up by playlists.
 - No selection of inputs/sources.
 - No grouping of players from free@home. Groups made in Music Assistant work: commands for
   a grouped player go to the group's queue.

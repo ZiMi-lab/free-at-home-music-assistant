@@ -48,11 +48,20 @@ placed in a room, shown on panels and in the app, linked to rockers and used in 
    (under *Assets*), or build it yourself, see [Development](#development).
 2. In the free@home app (mobile app or the web interface of the SysAP) activate the local
    API once: *Settings → free@home settings → Local API → Activate local API*.
-3. Upload the file: *Configuration → Settings → Upload*.
+3. Upload the file: *Configuration → My system*, section *Other*, tile *Upload*.
 4. Open the add-on settings, fill in the parameters below and make sure the add-on is active.
 5. The players appear as new devices; place them in rooms as usual.
 
-To update, upload the `.tar` of the newer version the same way.
+### Updating
+
+1. Upload the `.tar` of the newer version the same way. Do not delete the installed add-on
+   first; it does not have to be switched off either.
+2. The SysAP keeps the installed version and marks its tile with a red dot and an update
+   icon. Open the add-on and press *Update to x.y.z* to apply the new version. The SysAP
+   stops the running version, installs the new one and starts it again within a few
+   seconds.
+3. Check that the add-on is active and shows the new version (tab *Information*). The
+   settings and the existing devices, with their rooms and links, are kept.
 
 ### Access token
 
